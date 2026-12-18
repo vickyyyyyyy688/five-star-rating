@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3f4f2">
+<link rel="preload" as="image" href="assets/Instrument.webp">
+<meta name="description" content="Explore nine interactive glass sculptures through a virtual microscope.">
+<title>Five Star Rating — Digital Specimen Archive</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="archive.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute"><defs><filter id="violet" color-interpolation-filters="sRGB" x="-6%" y="-6%" width="112%" height="112%"><feColorMatrix in="SourceGraphic" type="saturate" values="1.105" result="clearGlass"/>
+ <feComponentTransfer in="clearGlass" result="coolGlass">
+  <feFuncR type="gamma" amplitude="1" exponent=".932" offset="0"/>
+  <feFuncG type="gamma" amplitude="1" exponent=".947" offset="0"/>
+  <feFuncB type="gamma" amplitude="1" exponent=".923" offset="0"/>
+ </feComponentTransfer>
+ <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  4.3 -1.85 -2.45 0 -.12" result="warmRange"/>
+ <feColorMatrix in="SourceGraphic" type="matrix" values="1.04 0 0 0 0  .232 .768 0 0 0  0 .68 .32 0 0  0 0 0 0 1" result="vermilion"/>
+ <feComposite in="vermilion" in2="warmRange" operator="in" result="tips"/>
+ <feComposite in="tips" in2="coolGlass" operator="atop"/></filter></defs></svg>
+<header>
+<nav>
+<button id="navigate" data-go="index">Index<sup>09</sup></button>
+<button id="about" data-go="about">About<span data-ico="external"></span></button>
+<button id="sound" aria-label="Sound off" aria-pressed="false" title="Enable sound"><span id="waveform"></span><span id="audio-name">Sound off</span></button>
+</nav>
+</header>
+<main id="archive" aria-label="Digital specimen archive">
+<section id="entrance" aria-label="Microscope" hidden>
+ <img id="backup-optic" alt="" draggable="false">
+ <canvas id="instrument" aria-hidden="true"></canvas>
+ <button id="enter-scope" aria-label="Look through the microscope">
+  <span class="finder" aria-hidden="true"></span>
+  <span class="look"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="8.3"/><circle cx="12" cy="12" r="2.1"/><path d="M12 0v6m0 12v6M0 12h6m12 0h6"/></svg>Look through the microscope</span>
+ </button>
+</section>
+<section id="ocular" aria-label="Microscope view" hidden>
+ <div class="objective">
+  <button id="exchange" aria-label="Switch specimen"><span id="slide"></span><span class="edge-shade"></span></button>
+  <svg id="reticle" viewBox="0 0 600 600" aria-hidden="true"></svg>
+ </div>
+ <div id="caption" aria-live="polite"></div>
+ <label class="power"><output id="optical-power" for="focus">1.0×</output><span><input type="range" min="100" max="245" step="1" value="100" id="focus" aria-label="Microscope magnification"></span>Zoom</label>
+ <button class="return leave" data-go="home"><span data-ico="back"></span>Microscope</button>
+ <div class="change"><button data-swap="-1" aria-label="Previous glass work" data-ico="back"></button><button data-swap="1">Switch specimen</button><button data-swap="1" aria-label="Next glass work" data-ico="right"></button></div>
+</section>
+<div id="shutter" aria-hidden="true" hidden></div>
+<section id="field" aria-label="Explore nine dishes" tabindex="-1">
+<svg id="marks" aria-hidden="true"></svg>
+<div id="indexhead"></div>
+<div id="plates"></div>
+</section>
+<section id="study" hidden></section>
+<section id="aboutpage" hidden></section>
+</main>
+<footer id="tools">
+<button id="mini" aria-label="Recenter map" title="Click anywhere to navigate the field"><svg id="map" viewBox="0 0 112 62"></svg></button>
+<button id="help"><span data-ico="pan"></span>Drag to explore</button>
+<div class="zoom"><button id="view-glass" title="Magnifying glass · Hold Space" aria-label="Magnifying glass" aria-pressed="false"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6"/><path d="m12.3 12.3 6 6"/></svg></button><button aria-label="Zoom out" data-zoom="-1" data-ico="minus"></button><button id="percent" aria-label="Reset view">100%</button><button aria-label="Zoom in" data-zoom="1" data-ico="plus"></button><button id="full" data-ico="full" aria-label="Fullscreen"></button></div>
+</footer>
+<div id="loupe" aria-hidden="true" hidden><canvas width="680" height="680"></canvas><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor"><path d="M0 8h5m6 0h5M8 0v5m0 6v5"/></svg><span>2.5×</span></div>
+<div id="hint" role="status" hidden></div>
+<div id="announce" aria-live="polite"></div>
+<script src="jelly.js"></script><script src="instrument.js"></script><script src="archive.js"></script>
+</body></html>
