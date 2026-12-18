@@ -419,19 +419,28 @@ function makeGlassRenderer(canvas,body,source){
   float rim=pow(1.-ndv,2.65);
   float lamp=dot(N,normalize(vec3(-.45,-.77,.55)));
   float fade=smoothstep(-.20,.21,world.z);
-  float diffuse=.79+.255*lamp+.09*fade;
-  vec3 c=mix(tint,vec3(.96,.99,.99),.12*(1.-path));
-  vec3 transmission=exp(-(.82+.78*path)*(vec3(1.)-c)*.58);
-  c*=mix(vec3(1.),transmission,.68);
-  c*=diffuse*(1.-ao*.66);
-  c+=vec3(.035,.085,.093)*gauss((T.y-.30)*5.)*(1.-ao);
-  c+=mix(vec3(.07,.085,.085),vec3(.08,.12,.15),fade)*pow(ndv,4.);
-  c+=studioReflection(R)*(.66+.34*ndv)*(1.-ao*.68);
-  c+=vec3(.10,.13,.16)*pow(max(0.,dot(R,normalize(vec3(-.78,.41,.5)))),19.);
+  // The reference texture is already exposed and shaded. Apply a relative
+  // light change, preserving RGB ratios through shadows and transmitted light.
+  float peak=max(max(tint.r,tint.g),tint.b);
+  vec3 hue=tint/max(peak,.001);
+  float gain=.945+.058*smoothstep(.76,.98,peak)+.156*(lamp-.33)+.05*(fade-.52)-.038*(path-.5)-.29*ao;
   float caustic=gauss((T.x+.17)*9.)*gauss((T.y-.26)*6.5);
-  c+=vec3(.14,.17,.15)*caustic*(1.-ao);
-  c=mix(c,vec3(.90,.97,1.),rim*.43);
-  return c;
+  gain+=(.045*gauss((T.y-.30)*5.)+.075*caustic)*(1.-ao);
+  float v=peak*gain;
+  // Keep the colour in the glass. Only the narrow reflections and the
+  // Fresnel edge pick up neutral light from the studio.
+  vec3 shine=studioReflection(R)*(.69+.31*ndv)*(1.-ao*.68);
+  shine+=vec3(.092,.113,.13)*pow(max(0.,dot(R,normalize(vec3(-.78,.41,.5)))),19.);
+  float glint=max(max(shine.r,shine.g),shine.b);
+  float headroom=max(0.,1.-v);
+  float level=min(1.,v+glint*(.58+.42*headroom));
+  float saturation=1.-min(min(hue.r,hue.g),hue.b);
+  float chroma=1.027+.050*path+.042*smoothstep(.34,.73,saturation);
+  // Warm glass loses more chroma under the cool rim light.
+  chroma+=.023*smoothstep(.08,.45,hue.r-hue.g);
+  vec3 glass=level*clamp(1.-(1.-hue)*chroma,0.,1.);
+  glass=mix(glass,vec3(1.,.995,.99),smoothstep(.025,.39,glint)*.74);
+  return mix(glass,vec3(.93,.98,1.),rim*.25);
  }
 
  vec3 surface(vec3 p){
@@ -448,7 +457,7 @@ function makeGlassRenderer(canvas,body,source){
     float change=min(1.,length(normal-before));
     vec4 coat=texture(pigment,origin.xy+vec2(.5));
     vec3 base=mix(${body.pigment?"dye":"vec3(.29,.80,.86)"},coat.rgb,smoothstep(.08,.9,coat.a));
-    ${body.pigment?"base=mix(base,dye,.68*smoothstep(.34,1.,change));":""}
+    ${body.pigment?"base=mix(base,dye,.48*smoothstep(.4,1.,change));":""}
     float edge=pow(1.-abs(normal.z),3.);
     float key=pow(max(0.,dot(normal,normalize(vec3(-.32,-.46,1.)))),14.);
     float strip=pow(max(0.,dot(normal,normalize(vec3(.6,.13,.9)))),30.);
@@ -459,8 +468,8 @@ function makeGlassRenderer(canvas,body,source){
      vec3 V=normalize(vec3(-world.xy,1.96));
      vec3 N=length(vNormal)>.001?normalize(vNormal):normal;
      if(dot(N,V)<0.)N=-N;
-     vec4 broad=textureLod(pigment,origin.xy+vec2(.5),2.45);
-     vec3 tint=mix(base,broad.rgb,.55*smoothstep(.5,.95,broad.a));
+     vec4 broad=textureLod(pigment,origin.xy+vec2(.5),1.55);
+     vec3 tint=mix(base,broad.rgb,.19*smoothstep(.85,.99,broad.a));
      original=mix(original,glassLight(tint,V,N),posed);
     }
     color=vec4(original,1.);
@@ -552,12 +561,15 @@ function cpuGlass(canvas,body,source){
      const facing=Math.abs(nz*inv),rim=(1-facing)**3
      const facingLight=inv*(-.42*nx-.72*ny+.55*nz)
      const spec=Math.max(0,inv*(-.22*nx-.36*ny+.906*nz))**48
-     const amount=1+light*(-.19+.27*facingLight-.23*rim)
-     const glint=light*(83*rim+112*spec+8*facing**4)
-     const rgb=pixels[k]
-     pixels[k]=0xff000000|Math.min(255,(rgb&255)*amount+glint)|
-      (Math.min(255,((rgb>>8)&255)*amount+glint*1.04)<<8)|
-      (Math.min(255,((rgb>>16)&255)*amount+glint*1.09)<<16)
+     const rgb=pixels[k],r=rgb&255,g=(rgb>>8)&255,blue=(rgb>>16)&255
+     const peak=Math.max(r,g,blue)
+     const amount=1+light*(-.073+.15*facingLight-.115*rim)
+     const glint=light*(39*rim+94*spec)
+     const contrast=amount*(1+.065*light)
+     const offset=glint+(amount-contrast)*peak
+     pixels[k]=0xff000000|Math.min(255,Math.max(0,r*contrast+offset))|
+      (Math.min(255,Math.max(0,g*contrast+offset))<<8)|
+      (Math.min(255,Math.max(0,blue*contrast+offset))<<16)
     }
    }
   }
