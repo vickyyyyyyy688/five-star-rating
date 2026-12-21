@@ -163,7 +163,7 @@ function makeSpiralBody(encoded,spire=false,model=null){
   if(!grab)return
   const r=Math.hypot(dx,dy),reach=.12+.32*soft
   const factor=r?reach*Math.tanh(r/reach)/r:1
-  grab.x=dx*factor;grab.y=dy*factor
+  grab.x=dx*factor;grab.y=dy*factor;return [grab.x,grab.y]
  }
  function release(tap=false){
   if(grab&&tap){
@@ -642,6 +642,16 @@ function mountJelly(root,source,id){
  function ready(){
   if(dead||loaded)return
   loaded=true;render=makeGlassRenderer(canvas,body,source);floorShadow()
+  if(id===5)guide.ready({
+   command,
+   grab(x,y){
+    for(let r=0;r<.18;r+=.008)for(let a=0;a<6.28;a+=.4){
+     const u=x+r*Math.cos(a),v=y+r*Math.sin(a),part=body.pick(u,v)
+     if(part){body.catchAt(part);wake();return [u,v]}
+    }
+   },
+   pull:body.pull,end(){body.release();wake()}
+  })
   if(want)wake()
  }
  if(source.complete&&source.naturalWidth)ready();else on(source,'load',ready)

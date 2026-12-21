@@ -583,6 +583,7 @@ function go(to,save=true){
  }else aboutPage()
  document.title='Five Star Rating — '+(mode==='detail'?samples[selected-1].title:mode==='home'?'Digital Specimen Archive':mode==='scope'?'Viewfinder':mode[0].toUpperCase()+mode.slice(1))
  $('#announce').textContent=document.title
+ guide.route(mode,fromLens,selected)
  if(save)location.hash=hashFor()
 }
 document.addEventListener('click',e=>{
@@ -609,6 +610,7 @@ window.addEventListener('hashchange',()=>{
  if(h!==hashFor())go(h,false)
 })
 document.addEventListener('keydown',e=>{
+ if($('#paths').open)return
  if(e.ctrlKey||e.altKey||e.metaKey||e.target.type==='range'&&e.key!=='Escape')return
  const k=e.key
  if(introActive){
@@ -764,7 +766,7 @@ function beginIntro(){
  // This is a transition between the microscope and the index, not a history stop.
  go('scope',false)
  $('#exchange').setAttribute('aria-label','Continue to the specimen index')
- introTimer=setTimeout(moveLens,reduced?1150:1620)
+ introTimer=setTimeout(moveLens,reduced?2600:2400)
 }
 function cancelIntro(){
  if(!introActive)return
